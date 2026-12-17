@@ -222,6 +222,8 @@ copyFileSync(join(root, 'src/app.js'), join(dist, 'app.js'));
 copyFileSync(join(root, 'src/favicon.svg'), join(dist, 'favicon.svg'));
 const index = anime.map(a => ({
   title: a.title, url: detailUrl(a), poster: a.posterUrl,
+  aliases: [a.titleId, a.titleEnglish, a.titleJapanese, a.altTitle].filter(Boolean),
+  genres: a.genres || [],
   meta: `${a.type} · ${a.year || ''}`, score: score(a), channel: a.channel,
   search: [a.title, a.titleId, a.titleEnglish, a.titleJapanese, a.altTitle, ...(a.genres || [])].filter(Boolean).join(' ').toLowerCase(),
 }));
