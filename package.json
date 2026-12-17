@@ -1,0 +1,1 @@
+{"name":"kumanichin-site","version":"1.0.0","private":true,"type":"module","description":"Clone tampilan KumaNichin (tema Blogger) sebagai situs statis katalog anime Muse/Ani-One, siap Cloudflare Pages.","engines":{"node":">=18"},"scripts":{"build":"node build.mjs","dev":"node build.mjs && npx --yes serve dist -l 3002","preview":"npx --yes serve dist -l 3002"}}
