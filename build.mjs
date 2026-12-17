@@ -36,20 +36,20 @@ const allEps = anime.flatMap(a => a.episodes.map(e => ({ a, e })))
 function epCard({ a, e }) {
   return `<article class="card"><a href="${epUrl(a, e.number)}"><div class="thumb"><img src="${esc(a.posterUrl)}" alt="Poster ${esc(a.title)}" loading="lazy">
   <span class="badge b-sub">Sub</span><span class="badge b-eps">${esc(a.type)} Eps. ${e.number}</span></div>
-  <div class="card-body"><div class="series">${esc(a.title)}</div><h3>${esc(a.title)} Episode ${e.number}</h3>
+  <div class="card-body"><div class="series" title="${esc(a.title)}">${esc(a.title)}</div><h3 title="${esc(a.title)} Episode ${e.number}">${esc(a.title)} Episode ${e.number}</h3>
   <div class="meta">${esc(a.channel)}${e.date ? ' · ' + esc(e.date) : ''}</div></div></a></article>`;
 }
 function titleCard(a) {
   return `<article class="card" data-title="${esc(a.title.toLowerCase())}" data-genres="${esc((a.genres || []).join('|'))}" data-status="${esc(a.status)}" data-type="${esc(a.type)}" data-season="${esc(a.season && a.year ? a.season + ' ' + a.year : '')}" data-studio="${esc(a.studio || '')}" data-year="${a.year || 0}" data-score="${a.rating || 0}">
   <a href="${detailUrl(a)}"><div class="thumb"><img src="${esc(a.posterUrl)}" alt="Poster ${esc(a.title)}" loading="lazy">
   <span class="badge b-score">${icon('star')}${score(a)}</span><span class="badge b-sub">Sub</span><span class="badge b-eps">${esc(a.type)} Eps. ${a.episodes.length}</span></div>
-  <div class="card-body"><div class="series">${esc(a.status)} · ${a.year || ''}</div><h3>${esc(a.title)}</h3>
+  <div class="card-body"><div class="series">${esc(a.status)} · ${a.year || ''}</div><h3 title="${esc(a.title)}">${esc(a.title)}</h3>
   <div class="meta">${esc((a.genres || []).slice(0, 3).join(', '))}</div></div></a></article>`;
 }
 function rankList(list) {
   return list.slice(0, 8).map((a, i) => `<div class="rank"><span class="no">${i + 1}</span>
   <a href="${detailUrl(a)}"><img src="${esc(a.posterUrl)}" alt="" loading="lazy"></a>
-  <div><h4><a href="${detailUrl(a)}">${esc(a.title)}</a></h4><div class="g">Genre: ${esc((a.genres || []).slice(0, 4).join(', '))}</div></div>
+  <div><h4><a href="${detailUrl(a)}" title="${esc(a.title)}">${esc(a.title)}</a></h4><div class="g">Genre: ${esc((a.genres || []).slice(0, 4).join(', '))}</div></div>
   <span class="score">${score(a)}</span></div>`).join('');
 }
 const opts = (vals, all = 'All') => `<option value="">${all}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join('');
@@ -70,14 +70,14 @@ function sidebar() {
     <div class="tab-pane" id="tab-bulanan"><h4>Popular Post Bulanan</h4>${rankList(bulanan)}</div>
     <div class="tab-pane" id="tab-alltime"><h4>Popular Post All time</h4>${rankList(byScore)}</div></div>
   <div class="widget"><h3>Project Anime Sub</h3>${anime.filter(a => a.status === 'Ongoing').slice(0, 6).map(a =>
-    `<div class="list-row"><a href="${detailUrl(a)}">${esc(a.title)}</a><span>Episode ${a.episodes.length}</span></div>`).join('')}</div>
+    `<div class="list-row"><a href="${detailUrl(a)}" title="${esc(a.title)}">${esc(a.title)}</a><span>Episode ${a.episodes.length}</span></div>`).join('')}</div>
   <div class="widget"><h3>Genre</h3><div class="chips">${genres.map(g => `<a href="/genre/${slugify(g)}/">${esc(g)}</a>`).join('')}</div></div>
   <div class="widget"><h3>Studio</h3>${studios.slice(0, 8).map(s =>
     `<div class="list-row"><a href="/anime/?studio=${encodeURIComponent(s)}">${esc(s)}</a><span>${anime.filter(a => a.studio === s).length}</span></div>`).join('')}</div>
   <div class="widget"><h3>Season</h3>${seasons.slice(0, 8).map(s =>
     `<div class="list-row"><a href="/anime/?season=${encodeURIComponent(s)}">${esc(s)}</a><span>${anime.filter(a => `${a.season} ${a.year}` === s).length}</span></div>`).join('')}</div>
   <div class="widget"><h3>Movie Terbaru</h3>${anime.filter(a => a.type === 'Movie').map(a =>
-    `<div class="list-row"><a href="${detailUrl(a)}">${esc(a.title)}</a><span>${icon('star')}${score(a)}</span></div>`).join('')}</div>
+    `<div class="list-row"><a href="${detailUrl(a)}" title="${esc(a.title)}">${esc(a.title)}</a><span>${icon('star')}${score(a)}</span></div>`).join('')}</div>
   </aside>`;
 }
 function layout({ title, description = site.description, path = '/', body, ogImage = '' }) {
@@ -91,8 +91,8 @@ function layout({ title, description = site.description, path = '/', body, ogIma
 <link rel="stylesheet" href="/styles.css"></head><body>
 <header class="site"><div class="head-in">
 <a class="logo" href="/" aria-label="${esc(site.name)} beranda">Kuma<span>Nichin</span><small>Anime Sub Indo</small></a>
-<button class="icon-btn" id="menuBtn" aria-label="Menu">${icon('menu')}</button>
-<nav class="menu"><a href="/">Home</a><a href="/anime/">Anime List</a><a href="/movie/">Movie</a><a href="/ongoing/">Ongoing</a><a href="/jadwal/">Jadwal</a><a href="/tentang/">About</a>
+<button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu">${icon('menu')}</button>
+<nav class="menu" id="siteMenu"><a href="/">Home</a><a href="/anime/">Anime List</a><a href="/movie/">Movie</a><a href="/ongoing/">Ongoing</a><a href="/jadwal/">Jadwal</a><a href="/tentang/">About</a>
 <span class="drop"><button type="button">Taxonomy ${icon('chevron-down')}</button><span class="drop-menu">
 <a href="/genre/">_Genre</a><a href="/anime/">_Season</a><a href="/anime/">_Studio</a><a href="/anime/">_Type</a></span></span>
 <a href="/anime/">Bookmark</a></nav>
@@ -155,7 +155,7 @@ add('/ongoing/', layout({ title: 'Ongoing', path: '/ongoing/', body: section('',
   const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
   const body = section('', 'Jadwal Rilis', days.map(d => {
     const list = anime.filter(a => a.status === 'Ongoing' && a.scheduleDay === d);
-    return list.length ? `<h3>${d}</h3>` + list.map(a => `<div class="list-row"><a href="${detailUrl(a)}">${esc(a.title)}</a><span>${esc(a.scheduleTime || '')} WIB</span></div>`).join('') : '';
+    return list.length ? `<h3>${d}</h3>` + list.map(a => `<div class="list-row"><a href="${detailUrl(a)}" title="${esc(a.title)}">${esc(a.title)}</a><span>${esc(a.scheduleTime || '')} WIB</span></div>`).join('') : '';
   }).join('') || '<p>Belum ada jadwal.</p>');
   add('/jadwal/', layout({ title: 'Jadwal', path: '/jadwal/', body }));
 }

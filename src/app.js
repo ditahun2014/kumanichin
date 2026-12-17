@@ -6,7 +6,11 @@ const metaHtml=a=>`${a.meta} · <span class="score-inline">${icon('star')}${a.sc
 // tema: default dark seperti aslinya, toggle tersimpan
 if(localStorage.getItem('kuma-theme')==='light')document.documentElement.classList.add('light');
 $('#themeBtn')?.addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');localStorage.setItem('kuma-theme',l?'light':'dark')});
-$('#menuBtn')?.addEventListener('click',()=>$('nav.menu')?.classList.toggle('open'));
+const menuBtn=$('#menuBtn'),siteMenu=$('nav.menu');
+const setMenu=open=>{siteMenu?.classList.toggle('open',open);menuBtn?.setAttribute('aria-expanded',String(open))};
+menuBtn?.addEventListener('click',()=>setMenu(!siteMenu?.classList.contains('open')));
+siteMenu?.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 // live search
 let index=null;
 const inp=$('#liveSearch'),box=$('#liveResults');
