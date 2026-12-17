@@ -1,5 +1,8 @@
 // KumaNichin — live search, tab populer, filter, tema, katalog
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ikon SVG inline (duplikat kecil helper build.mjs, untuk render dinamis)
+const icon=n=>`<svg class="icon icon-${n}" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
+const metaHtml=a=>`${a.meta} · <span class="score-inline">${icon('star')}${a.score}</span> · ${a.channel}`;
 // tema: default dark seperti aslinya, toggle tersimpan
 if(localStorage.getItem('kuma-theme')==='light')document.documentElement.classList.add('light');
 $('#themeBtn')?.addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');localStorage.setItem('kuma-theme',l?'light':'dark')});
@@ -10,7 +13,7 @@ const inp=$('#liveSearch'),box=$('#liveResults');
 async function loadIndex(){if(!index)index=await(await fetch('/search-index.json')).json();return index}
 inp?.addEventListener('input',async()=>{const q=inp.value.trim().toLowerCase();if(q.length<2){box.style.display='none';return}
  const data=await loadIndex();const hits=data.filter(a=>a.search.includes(q)).slice(0,8);
- box.innerHTML=hits.length?hits.map(a=>`<a href="${a.url}"><img src="${a.poster}" alt="" loading="lazy"><span><strong>${a.title}</strong><small>${a.meta}</small></span></a>`).join(''):'<a>Tidak ditemukan</a>';
+ box.innerHTML=hits.length?hits.map(a=>`<a href="${a.url}"><img src="${a.poster}" alt="" loading="lazy"><span><strong>${a.title}</strong><small>${metaHtml(a)}</small></span></a>`).join(''):'<a>Tidak ditemukan</a>';
  box.style.display='block'});
 document.addEventListener('click',e=>{if(box&&!e.target.closest('.head-right'))box.style.display='none'});
 $('#searchForm')?.addEventListener('submit',e=>{e.preventDefault();location.href='/cari/?q='+encodeURIComponent(inp.value.trim())});
@@ -35,4 +38,4 @@ if(grid){const cards=$$('#catalogGrid .card');const q=new URLSearchParams(locati
 const res=$('#searchResults');
 if(res){const q=(new URLSearchParams(location.search).get('q')||'').toLowerCase();$('#searchTitle').textContent=q?`Hasil untuk “${q}”`:'Cari Anime';
  loadIndex().then(data=>{const hits=q?data.filter(a=>a.search.includes(q)):data;
-  res.innerHTML=hits.length?hits.map(a=>`<article class="card"><a href="${a.url}"><div class="thumb"><img src="${a.poster}" alt="Poster ${a.title}" loading="lazy"><span class="badge b-sub">Sub</span></div><div class="card-body"><h3>${a.title}</h3><div class="meta">${a.meta}</div></div></a></article>`).join(''):'<p>Tidak ada hasil.</p>'})}
+  res.innerHTML=hits.length?hits.map(a=>`<article class="card"><a href="${a.url}"><div class="thumb"><img src="${a.poster}" alt="Poster ${a.title}" loading="lazy"><span class="badge b-sub">Sub</span></div><div class="card-body"><h3>${a.title}</h3><div class="meta">${metaHtml(a)}</div></div></a></article>`).join(''):'<p>Tidak ada hasil.</p>'})}

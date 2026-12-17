@@ -11,6 +11,19 @@ const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-
 const detailUrl = a => `/anime/${a.slug}/`;
 const epUrl = (a, n) => `/anime/${a.slug}/episode-${n}/`;
 const score = a => a.rating ? Number(a.rating).toFixed(2) : 'N/A';
+// Ikon SVG inline orisinal (stroke konsisten, tanpa library/font eksternal).
+const ICONS = {
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>',
+  theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
+  play: '<path d="M8 5.5v13l10-6.5z"/>',
+  external: '<path d="M7 17 17 7M9 7h8v8"/>',
+  'arrow-left': '<path d="M19 12H5m6-6-6 6 6 6"/>',
+  'arrow-right': '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+};
+const icon = name => `<svg class="icon icon-${name}" viewBox="0 0 24 24" fill="${name === 'star' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
 const genres = [...new Set(anime.flatMap(a => a.genres || []))].sort();
 const studios = [...new Set(anime.map(a => a.studio).filter(Boolean))].sort();
 const seasons = [...new Set(anime.map(a => a.season && a.year ? `${a.season} ${a.year}` : null).filter(Boolean))].sort().reverse();
@@ -29,7 +42,7 @@ function epCard({ a, e }) {
 function titleCard(a) {
   return `<article class="card" data-title="${esc(a.title.toLowerCase())}" data-genres="${esc((a.genres || []).join('|'))}" data-status="${esc(a.status)}" data-type="${esc(a.type)}" data-season="${esc(a.season && a.year ? a.season + ' ' + a.year : '')}" data-studio="${esc(a.studio || '')}" data-year="${a.year || 0}" data-score="${a.rating || 0}">
   <a href="${detailUrl(a)}"><div class="thumb"><img src="${esc(a.posterUrl)}" alt="Poster ${esc(a.title)}" loading="lazy">
-  <span class="badge b-score">★ ${score(a)}</span><span class="badge b-sub">Sub</span><span class="badge b-eps">${esc(a.type)} Eps. ${a.episodes.length}</span></div>
+  <span class="badge b-score">${icon('star')}${score(a)}</span><span class="badge b-sub">Sub</span><span class="badge b-eps">${esc(a.type)} Eps. ${a.episodes.length}</span></div>
   <div class="card-body"><div class="series">${esc(a.status)} · ${a.year || ''}</div><h3>${esc(a.title)}</h3>
   <div class="meta">${esc((a.genres || []).slice(0, 3).join(', '))}</div></div></a></article>`;
 }
@@ -64,7 +77,7 @@ function sidebar() {
   <div class="widget"><h3>Season</h3>${seasons.slice(0, 8).map(s =>
     `<div class="list-row"><a href="/anime/?season=${encodeURIComponent(s)}">${esc(s)}</a><span>${anime.filter(a => `${a.season} ${a.year}` === s).length}</span></div>`).join('')}</div>
   <div class="widget"><h3>Movie Terbaru</h3>${anime.filter(a => a.type === 'Movie').map(a =>
-    `<div class="list-row"><a href="${detailUrl(a)}">${esc(a.title)}</a><span>★ ${score(a)}</span></div>`).join('')}</div>
+    `<div class="list-row"><a href="${detailUrl(a)}">${esc(a.title)}</a><span>${icon('star')}${score(a)}</span></div>`).join('')}</div>
   </aside>`;
 }
 function layout({ title, description = site.description, path = '/', body, ogImage = '' }) {
@@ -78,14 +91,14 @@ function layout({ title, description = site.description, path = '/', body, ogIma
 <link rel="stylesheet" href="/styles.css"></head><body>
 <header class="site"><div class="head-in">
 <a class="logo" href="/" aria-label="${esc(site.name)} beranda">Kuma<span>Nichin</span><small>Anime Sub Indo</small></a>
-<button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+<button class="icon-btn" id="menuBtn" aria-label="Menu">${icon('menu')}</button>
 <nav class="menu"><a href="/">Home</a><a href="/anime/">Anime List</a><a href="/movie/">Movie</a><a href="/ongoing/">Ongoing</a><a href="/jadwal/">Jadwal</a><a href="/tentang/">About</a>
-<span class="drop"><button type="button">Taxonomy ▾</button><span class="drop-menu">
+<span class="drop"><button type="button">Taxonomy ${icon('chevron-down')}</button><span class="drop-menu">
 <a href="/genre/">_Genre</a><a href="/anime/">_Season</a><a href="/anime/">_Studio</a><a href="/anime/">_Type</a></span></span>
 <a href="/anime/">Bookmark</a></nav>
 <div class="head-right"><form class="searchx" id="searchForm" role="search">
-<input id="liveSearch" type="search" placeholder="Cari anime..." aria-label="Cari anime" autocomplete="off"><button aria-label="Cari">⌕</button></form>
-<button class="icon-btn" id="themeBtn" aria-label="Ganti tema terang/gelap">◐</button><div id="liveResults"></div></div>
+<input id="liveSearch" type="search" placeholder="Cari anime..." aria-label="Cari anime" autocomplete="off"><button aria-label="Cari">${icon('search')}</button></form>
+<button class="icon-btn" id="themeBtn" aria-label="Ganti tema terang/gelap">${icon('theme')}</button><div id="liveResults"></div></div>
 </div></header>
 <main class="wrap"><div class="layout"><div>${body}</div>${sidebar()}</div></main>
 <footer class="site"><div class="wrap"><div class="foot-grid">
@@ -162,8 +175,8 @@ for (const a of anime) {
   <section class="block"><div class="detail-head"><img class="poster" src="${esc(a.posterUrl)}" alt="Poster ${esc(a.title)}">
   <div><h1 style="margin-top:0">${esc(a.title)}</h1><p>${esc(a.synopsis || '')}</p>
   <table class="info-table">${rows}</table>
-  <p>${eps.length ? `<a class="btn" href="${epUrl(a, eps[0].number)}">▶ Tonton Episode ${eps[0].number}</a>` : ''}
-  ${a.malUrl ? ` <a class="btn ghost" href="${esc(a.malUrl)}" rel="noopener" target="_blank">MyAnimeList ↗</a>` : ''}</p></div></div></section>
+  <p>${eps.length ? `<a class="btn" href="${epUrl(a, eps[0].number)}">${icon('play')} Tonton Episode ${eps[0].number}</a>` : ''}
+  ${a.malUrl ? ` <a class="btn ghost" href="${esc(a.malUrl)}" rel="noopener" target="_blank">MyAnimeList ${icon('external')}</a>` : ''}</p></div></div></section>
   ${section('', 'Daftar Episode', `<div class="ep-grid">${eps.map(e => `<a href="${epUrl(a, e.number)}"><strong>Episode ${e.number}</strong><br><small>${esc(e.title || '')}${e.date ? ' · ' + esc(e.date) : ''}</small></a>`).join('')}</div>`)}
   ${section('', 'Rekomendasi', grid(byScore.filter(x => x !== a && (x.genres || []).some(g => (a.genres || []).includes(g))).slice(0, 5).map(titleCard).join('')))}`;
   add(detailUrl(a), layout({ title: a.title, description: a.synopsis || site.description, path: detailUrl(a), body, ogImage: a.posterUrl }));
@@ -171,17 +184,17 @@ for (const a of anime) {
   eps.forEach((e, i) => {
     const prev = eps[i - 1], next = eps[i + 1];
     const player = e.embeddable === false
-      ? `<div class="player player-disabled"><p>Embed untuk episode ini dimatikan oleh kanal resminya.</p><a class="btn" href="https://www.youtube.com/watch?v=${esc(e.youtubeId)}" rel="noopener" target="_blank">Tonton di YouTube ${esc(a.channel)} ↗</a></div>`
+      ? `<div class="player player-disabled"><p>Embed untuk episode ini dimatikan oleh kanal resminya.</p><a class="btn" href="https://www.youtube.com/watch?v=${esc(e.youtubeId)}" rel="noopener" target="_blank">Tonton di YouTube ${esc(a.channel)} ${icon('external')}</a></div>`
       : `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${esc(e.youtubeId)}?rel=0" title="${esc(a.title)} Episode ${e.number} — ${esc(a.channel)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
     const body = `<p class="crumb"><a href="/">Home</a> / <a href="${detailUrl(a)}">${esc(a.title)}</a> / Episode ${e.number}</p>
     <section class="block"><h1 style="margin-top:0">${esc(a.title)} Episode ${e.number} <span class="badge" style="position:static">Sub</span></h1>
     <p class="meta" style="color:var(--muted)">${e.date ? 'Released on ' + esc(e.date) + ' · ' : ''}Series <a href="${detailUrl(a)}">${esc(a.title)}</a> · ${esc(a.channel)}</p>
     ${player}
-    <div class="ep-nav">${prev ? `<a class="btn ghost" href="${epUrl(a, prev.number)}">← Prev</a>` : ''}
+    <div class="ep-nav">${prev ? `<a class="btn ghost" href="${epUrl(a, prev.number)}">${icon('arrow-left')} Prev</a>` : ''}
     <a class="btn ghost" href="${detailUrl(a)}">All Episode</a>
-    ${next ? `<a class="btn ghost" href="${epUrl(a, next.number)}">Next →</a>` : ''}</div>
+    ${next ? `<a class="btn ghost" href="${epUrl(a, next.number)}">Next ${icon('arrow-right')}</a>` : ''}</div>
     <p>Nonton <strong>${esc(a.title)} Episode ${e.number}</strong> subtitle Indonesia lewat pemutar resmi YouTube ${esc(a.channel)}.
-    <a href="https://www.youtube.com/watch?v=${esc(e.youtubeId)}" rel="noopener" target="_blank">Buka di YouTube ↗</a></p></section>
+    <a href="https://www.youtube.com/watch?v=${esc(e.youtubeId)}" rel="noopener" target="_blank">Buka di YouTube ${icon('external')}</a></p></section>
     ${section('', 'Episode Lainnya', `<div class="ep-grid">${eps.map(x => `<a href="${epUrl(a, x.number)}" ${x.number === e.number ? 'aria-current="page" style="border-color:var(--color)"' : ''}>Episode ${x.number}</a>`).join('')}</div>`)}
     ${section('', 'Other Series', grid(byScore.filter(x => x !== a).slice(0, 5).map(titleCard).join('')))}`;
     add(epUrl(a, e.number), layout({ title: `${a.title} Episode ${e.number}`, description: `Nonton ${a.title} episode ${e.number} subtitle Indonesia via embed YouTube resmi ${a.channel}.`, path: epUrl(a, e.number), body, ogImage: a.posterUrl }));
@@ -209,7 +222,7 @@ copyFileSync(join(root, 'src/app.js'), join(dist, 'app.js'));
 copyFileSync(join(root, 'src/favicon.svg'), join(dist, 'favicon.svg'));
 const index = anime.map(a => ({
   title: a.title, url: detailUrl(a), poster: a.posterUrl,
-  meta: `${a.type} · ${a.year || ''} · ★ ${score(a)} · ${a.channel}`,
+  meta: `${a.type} · ${a.year || ''}`, score: score(a), channel: a.channel,
   search: [a.title, a.titleId, a.titleEnglish, a.titleJapanese, a.altTitle, ...(a.genres || [])].filter(Boolean).join(' ').toLowerCase(),
 }));
 writeFileSync(join(dist, 'search-index.json'), JSON.stringify(index));
